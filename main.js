@@ -1,3 +1,46 @@
+const THEME_STORAGE_KEY = 'lotto-theme';
+const DARK_THEME = 'dark';
+const LIGHT_THEME = 'light';
+
+const getPreferredTheme = () => {
+  const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+  if (savedTheme === DARK_THEME || savedTheme === LIGHT_THEME) {
+    return savedTheme;
+  }
+
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? DARK_THEME : LIGHT_THEME;
+};
+
+const applyTheme = (theme) => {
+  const isDark = theme === DARK_THEME;
+  document.body.dataset.theme = theme;
+
+  const themeToggle = document.querySelector('.theme-toggle');
+  if (!themeToggle) {
+    return;
+  }
+
+  themeToggle.setAttribute('aria-pressed', String(isDark));
+  themeToggle.setAttribute('aria-label', `Switch to ${isDark ? LIGHT_THEME : DARK_THEME} mode`);
+  themeToggle.querySelector('.theme-toggle__icon').textContent = isDark ? '☀' : '☾';
+  themeToggle.querySelector('.theme-toggle__text').textContent = isDark ? 'Light' : 'Dark';
+};
+
+const setupThemeToggle = () => {
+  const themeToggle = document.querySelector('.theme-toggle');
+  if (!themeToggle) {
+    return;
+  }
+
+  applyTheme(getPreferredTheme());
+
+  themeToggle.addEventListener('click', () => {
+    const nextTheme = document.body.dataset.theme === DARK_THEME ? LIGHT_THEME : DARK_THEME;
+    localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+    applyTheme(nextTheme);
+  });
+};
+
 class LottoGenerator extends HTMLElement {
   constructor() {
     super();
@@ -40,7 +83,7 @@ class LottoGenerator extends HTMLElement {
         color: white;
         font-size: 1.5rem;
         font-weight: bold;
-        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        box-shadow: 0 4px 6px var(--shadow-color);
         transition: all 0.3s ease;
         transform: scale(0);
         animation: pop-in 0.5s forwards;
@@ -58,12 +101,12 @@ class LottoGenerator extends HTMLElement {
         color: white;
         cursor: pointer;
         transition: all 0.3s ease;
-        box-shadow: 0 5px 15px rgba(255, 107, 107, 0.5);
+        box-shadow: 0 5px 15px var(--button-shadow-color);
       }
       .generate-button:hover {
-        background-color: #ff4747;
+        background-color: var(--primary-hover-color);
         transform: translateY(-3px);
-        box-shadow: 0 8px 20px rgba(255, 107, 107, 0.7);
+        box-shadow: 0 8px 20px var(--button-shadow-hover-color);
       }
     `;
 
@@ -99,3 +142,4 @@ class LottoGenerator extends HTMLElement {
 }
 
 customElements.define('lotto-generator', LottoGenerator);
+setupThemeToggle();
